@@ -32,7 +32,20 @@ jobs:
           EOF
 
           chmod +x ./gradlew
-          ./gradlew assembleDebug --stacktrace
+          set +e
+          ./gradlew assembleDebug --stacktrace > build.log 2>&1
+          EXIT_CODE=$?
+          set -e
+
+          if [ "$EXIT_CODE" -ne 0 ]; then
+            echo "=== RINGKASAN ERROR UTAMA ==="
+            grep -E "FAILURE:|Caused by:|What went wrong:|Could not|error:" build.log | head -n 25 || true
+            echo "=== AKHIR LOG ==="
+            tail -n 35 build.log
+            exit "$EXIT_CODE"
+          fi
+
+          tail -n 25 build.log
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
