@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Motion Studio AI</title>
+  <style>
+    :root {
+      --bg: #090c12;
+      --card: #121824;
+      --card-2: #192232;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --line: rgba(255, 255, 255, 0.1);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .wrap { max-width: 520px; margin: 0 auto 32px; }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(56,189,248,0.14), rgba(168,85,247,0.14));
+      border: 1px solid var(--line);
+      margin-bottom: 12px;
+    }
+
+    .top h1 { margin: 0; font-size: 17px; }
+    .top p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
+
+    .pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .box-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .drop {
+      background: var(--card-2);
+      border: 1px dashed rgba(255,255,255,0.22);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .drop input { display: none; }
+
+    .thumb {
+      width: 100%;
+      height: 112px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-top: 8px;
+      display: none;
+      background: #06080c;
+    }
+
+    label.lbl {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 8px 0 4px;
+    }
+
+    select, input[type="text"], input[type="password"], textarea {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .slider-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    input[type="range"] { flex: 1; accent-color: var(--accent); }
+
+    .canvas-box {
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      max-height: 430px;
+      background: #06080c;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+
+    canvas { width: 100%; height: 100%; display: block; }
+
+    .btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    button {
+      border: none;
+      border-radius: 11px;
+      padding: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-dark {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .btn-main {
+      grid-column: span 2;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: #fff;
+    }
+
+    .log {
+      margin-top: 10px;
+      background: var(--card-2);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Motion Studio AI</h1>
+        <p>Character Motion &amp; Pose Controller (9:16)</p>
+      </div>
+      <span class="pill">V1.0</span>
+    </div>
+
+    <div class="box">
+      <div class="box-title">1. Input Karakter &amp; Gerak</div>
+      <div class="row-2">
+        <div class="drop" onclick="document.getElementById('charFile').click()">
+          <div>Pilih Foto Karakter</div>
+          <input type="file" id="charFile" accept="image/*" />
+          <img id="charImg" class="thumb" alt="Karakter" />
+        </div>
+        <div class="drop" onclick="document.getElementById('motionFile').click()">
+          <div>Pilih Video / Pose</div>
+          <input type="file" id="motionFile" accept="video/*,image/*" />
+          <video id="motionVid" class="thumb" muted playsinline loop></video>
+          <img id="motionImg" class="thumb" alt="Gerak" />
+        </div>
+      </div>
+
+      <label class="lbl" for="preset">Pola Gerakan</label>
+      <select id="preset">
+        <option value="stride">Jalan Maju (Stride)</option>
+        <option value="pivot">Putar Badan 3/4 (Pivot)</option>
+        <option value="gesture">Gerak Tangan (Gesture)</option>
+        <option value="stand">Berdiri Tenang (Stand)</option>
+      </select>
+
+      <div class="slider-line">
+        <span style="font-size:12px;color:var(--muted);">Motion Scale</span>
+        <input type="range" id="scale" min="0.2" max="1.0" step="0.05" value="0.85" />
+        <strong id="scaleOut" style="font-size:12px;color:var(--accent);">0.85</strong>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="box-title">2. Kanvas Pratinjau (9:16)</div>
+      <div class="canvas-box">
+        <canvas id="stage" width="540" height="960"></canvas>
+      </div>
+      <div class="btns">
+        <button type="button" class="btn-dark" id="pauseBtn">Jeda / Lanjut</button>
+        <button type="button" class="btn-dark" id="copyBtn">Salin JSON</button>
+        <button type="button" class="btn-main" id="applyBtn">Terapkan Motion Control</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="box-title">3. Endpoint API (Opsional)</div>
+      <label class="lbl" for="endpoint">URL API</label>
+      <input type="text" id="endpoint" placeholder="https://api.example.com/v1/motion" />
+
+      <label class="lbl" for="token">API Key / Token</label>
+      <input type="password" id="token" placeholder="Kosongkan untuk simulasi lokal" />
+
+      <label class="lbl" for="note">Catatan Gerak</label>
+      <textarea id="note" rows="2">Pertahankan wajah dan pakaian karakter tetap konsisten mengikuti gerakan.</textarea>
+
+      <div class="log" id="logBox">Siap. Pilih foto karakter atau atur pola gerakan.</div>
+    </div>
+  </div>
+
+  <script>
+    const charFile = document.getElementById('charFile');
+    const motionFile = document.getElementById('motionFile');
+    const charImg = document.getElementById('charImg');
+    const motionVid = document.getElementById('motionVid');
+    const motionImg = document.getElementById('motionImg');
+    const preset = document.getElementById('preset');
+    const scale = document.getElementById('scale');
+    const scaleOut = document.getElementById('scaleOut');
+    const logBox = document.getElementById('logBox');
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+
+    let loadedChar = null;
+    let charB64 = '';
+    let running = true;
+    let tick = 0;
+
+    function writeLog(t) {
+      const jam = new Date().toLocaleTimeString('id-ID', { hour12: false });
+      logBox.textContent = `[${jam}] ${t}\n` + logBox.textContent;
+    }
+
+    scale.addEventListener('input', () => {
+      scaleOut.textContent = Number(scale.value).toFixed(2);
+    });
+
+    charFile.addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        charB64 = r.result;
+        charImg.src = charB64;
+        charImg.style.display = 'block';
+        const im = new Image();
+        im.onload = () => { loadedChar = im; writeLog('Foto karakter siap: ' + f.name); };
+        im.src = charB64;
+      };
+      r.readAsDataURL(f);
+    });
+
+    motionFile.addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const u = URL.createObjectURL(f);
+      if (f.type.startsWith('video/')) {
+        motionImg.style.display = 'none';
+        motionVid.src = u;
+        motionVid.style.display = 'block';
+        motionVid.play().catch(() => {});
+      } else {
+        motionVid.style.display = 'none';
+        motionImg.src = u;
+        motionImg.style.display = 'block';
+      }
+      writeLog('Referensi gerak siap: ' + f.name);
+    });
+
+    document.getElementById('pauseBtn').addEventListener('click', () => {
+      running = !running;
+      writeLog(running ? 'Gerak berjalan.' : 'Gerak dijeda.');
+    });
+
+    function getPayload() {
+      return {
+        app: 'Motion Studio AI',
+        aspect_ratio: '9:16',
+        preset: preset.value,
+        motion_scale: parseFloat(scale.value),
+        note: document.getElementById('note').value.trim(),
+        has_character: Boolean(charB64)
+      };
+    }
+
+    document.getElementById('copyBtn').addEventListener('click', () => {
+      const txt = JSON.stringify(getPayload(), null, 2);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+      }
+      writeLog('JSON disalin:\n' + txt);
+      if (window.StudioBridge) window.StudioBridge.toast('JSON disalin');
+    });
+
+    document.getElementById('applyBtn').addEventListener('click', async () => {
+      const url = document.getElementById('endpoint').value.trim();
+      const key = document.getElementById('token').value.trim();
+      const payload = getPayload();
+
+      if (!url) {
+        writeLog(`Simulasi aktif [${payload.preset}] dengan skala ${payload.motion_scale}.`);
+        if (window.StudioBridge) window.StudioBridge.toast('Motion diterapkan');
+        return;
+      }
+
+      try {
+        writeLog('Mengirim ke ' + url + '...');
+        const headers = { 'Content-Type': 'application/json' };
+        if (key) headers['Authorization'] = 'Bearer ' + key;
+        const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(payload) });
+        const body = await res.text();
+        writeLog(`Status ${res.status}: ${body.slice(0, 260)}`);
+      } catch (err) {
+        writeLog('Error API: ' + err.message);
+      }
+    });
+
+    function drawPose(cx, cy, t, mode, s) {
+      let sx = 0, by = 0, arm = 0.3, leg = 0.2;
+      if (mode === 'stride') {
+        sx = Math.sin(t * 2.2) * 10 * s;
+        by = Math.abs(Math.cos(t * 2.2)) * -10 * s;
+        arm = Math.sin(t * 2.2) * 0.55 * s;
+        leg = Math.sin(t * 2.2) * 0.45 * s;
+      } else if (mode === 'pivot') {
+        sx = Math.sin(t * 1.4) * 16 * s;
+        arm = 0.25 + Math.cos(t * 1.4) * 0.25 * s;
+      } else if (mode === 'gesture') {
+        sx = Math.sin(t * 2.8) * 12 * s;
+        arm = -0.75 + Math.sin(t * 2.8) * 0.85 * s;
+        leg = Math.cos(t * 2.8) * 0.3 * s;
+      } else {
+        by = Math.sin(t * 1.6) * -4 * s;
+      }
+
+      const hx = cx + sx;
+      const hy = cy - 165 + by;
+      const shY = hy + 60;
+      const hpY = shY + 145;
+
+      ctx.save();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+
+      ctx.beginPath();
+      ctx.moveTo(hx, hy + 24);
+      ctx.lineTo(hx, hpY);
+      ctx.moveTo(hx - 56, shY);
+      ctx.lineTo(hx + 56, shY);
+      ctx.stroke();
+
+      const lhX = hx - 56 - Math.sin(arm) * 82;
+      const lhY = shY + Math.cos(arm) * 82;
+      const rhX = hx + 56 + Math.sin(-arm) * 82;
+      const rhY = shY + Math.cos(-arm) * 82;
+
+      ctx.beginPath();
+      ctx.moveTo(hx - 56, shY); ctx.lineTo(lhX, lhY);
+      ctx.moveTo(hx + 56, shY); ctx.lineTo(rhX, rhY);
+      ctx.stroke();
+
+      const lfX = hx - 30 - Math.sin(leg) * 120;
+      const lfY = hpY + Math.cos(leg) * 140;
+      const rfX = hx + 30 + Math.sin(-leg) * 120;
+      const rfY = hpY + Math.cos(-leg) * 140;
+
+      ctx.beginPath();
+      ctx.moveTo(hx - 30, hpY); ctx.lineTo(lfX, lfY);
+      ctx.moveTo(hx + 30, hpY); ctx.lineTo(rfX, rfY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      for (const [x, y] of [[hx, hy], [hx, shY], [hx, hpY], [lhX, lhY], [rhX, rhY], [lfX, lfY], [rfX, rfY]]) {
+        ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function loop() {
+      if (running) tick += 0.035;
+      ctx.fillStyle = '#06080c';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const cx = canvas.width / 2;
+      const cy = canvas.height * 0.56;
+      const mode = preset.value;
+      const s = parseFloat(scale.value);
+
+      if (loadedChar) {
+        const k = Math.min((canvas.width * 0.72) / loadedChar.width, (canvas.height * 0.64) / loadedChar.height);
+        const w = loadedChar.width * k;
+        const h = loadedChar.height * k;
+        ctx.drawImage(loadedChar, cx - w / 2 + Math.sin(tick * 1.8) * 10 * s, cy - h / 2, w, h);
+      }
+
+      drawPose(cx, cy, tick, mode, s);
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillText(`PRESET: ${mode.toUpperCase()} | SCALE: ${s.toFixed(2)}`, 24, 42);
+      requestAnimationFrame(loop);
+    }
+
+    loop();
+  </script>
+</body>
+</html>
