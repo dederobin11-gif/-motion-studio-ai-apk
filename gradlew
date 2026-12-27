@@ -2,20 +2,26 @@
 set -eu
 
 DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-APP_HOME="$DIR"
-CLASSPATH="$APP_HOME/gradle/wrapper/gradle-wrapper.jar"
+GRADLE_VERSION="8.7"
+GRADLE_ZIP_URL="https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip"
+CACHE_ROOT="${GRADLE_USER_HOME:-$HOME/.gradle}"
+DIST_DIR="$CACHE_ROOT/custom-dists/gradle-${GRADLE_VERSION}"
+GRADLE_BIN="$DIST_DIR/gradle-${GRADLE_VERSION}/bin/gradle"
 
-if [ ! -f "$CLASSPATH" ]; then
-  WRAPPER_URL="https://repo.gradle.org/gradle/distributions/gradle-8.7-wrapper.jar"
-  mkdir -p "$APP_HOME/gradle/wrapper"
+if [ ! -x "$GRADLE_BIN" ]; then
+  mkdir -p "$DIST_DIR"
+  TMP_ZIP="$DIST_DIR/gradle.zip"
   if command -v curl >/dev/null 2>&1; then
-    curl -fsSL "$WRAPPER_URL" -o "$CLASSPATH"
+    curl -fsSL "$GRADLE_ZIP_URL" -o "$TMP_ZIP"
   elif command -v wget >/dev/null 2>&1; then
-    wget -q "$WRAPPER_URL" -O "$CLASSPATH"
+    wget -q "$GRADLE_ZIP_URL" -O "$TMP_ZIP"
   else
-    echo "ERROR: curl atau wget tidak tersedia untuk mengunduh gradle-wrapper.jar" >&2
+    echo "ERROR: curl atau wget tidak tersedia." >&2
     exit 1
   fi
+  unzip -q "$TMP_ZIP" -d "$DIST_DIR"
+  rm -f "$TMP_ZIP"
+  chmod +x "$GRADLE_BIN"
 fi
 
-exec java "-Xmx3072m" -classpath "$CLASSPATH" org.gradle.wrapper.GradleWrapperMain "$@"
+exec "$GRADLE_BIN" "$@"
