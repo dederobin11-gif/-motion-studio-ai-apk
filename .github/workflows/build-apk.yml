@@ -20,6 +20,10 @@ jobs:
 
       - name: Prepare & Build Debug APK
         run: |
+          echo "=== DAFTAR FILE REPOSITORY ==="
+          ls -la
+          ls -la app app/src/main 2>/dev/null || true
+
           SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           if [ -n "$SDK_DIR" ] && [ -d "$SDK_DIR/cmdline-tools/latest/bin" ]; then
             yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" --licenses > /dev/null 2>&1 || true
